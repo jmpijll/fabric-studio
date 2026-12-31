@@ -1,0 +1,305 @@
+{
+  "schema_version": "1.0.0",
+  "name": "fortinet-fabric-mcp",
+  "target_firmware_trains": ["7.6", "8.0"],
+  "supported_products": [
+    "fortigate",
+    "fortimanager",
+    "fortianalyzer",
+    "fortiswitch",
+    "fortiap",
+    "fortiextender"
+  ],
+  "safety_policy": {
+    "read_before_write": true,
+    "schema_verify_before_mutate": true,
+    "dry_run_default_for_mutations": true,
+    "require_human_confirmation_for": [
+      "wan_interface_modification",
+      "admin_access_or_trusthost_change",
+      "ha_or_routing_disruptive_change",
+      "policy_or_vdom_deletion",
+      "fmg_policy_package_install",
+      "firmware_upgrade_or_reboot"
+    ],
+    "cli_write_blocked_in_readonly_tool": true
+  },
+  "tools": [
+    {
+      "name": "fortinet_inventory_list",
+      "category": "discovery",
+      "read_only": true,
+      "description": "List all Fortinet devices connected to the active project (FortiGate, FortiManager, FortiAnalyzer, managed FortiSwitch, FortiAP, FortiExtender) with exact firmware version (7.6.x / 8.0.x), role, VDOM/ADOM, and health status.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project_id": { "type": "string" },
+          "product_filter": {
+            "type": "string",
+            "enum": ["all", "fortigate", "fortimanager", "fortianalyzer", "fortiswitch", "fortiap", "fortiextender"]
+          }
+        }
+      }
+    },
+    {
+      "name": "fortinet_schema_lookup",
+      "category": "discovery",
+      "read_only": true,
+      "description": "Retrieve the exact version-specific CMDB REST or JSON-RPC schema (allowed fields, types, enum choices, defaults) for a Fortinet endpoint before generating or mutating configuration.",
+      "input_schema": {
+        "type": "object",
+        "required": ["product", "version", "endpoint"],
+        "properties": {
+          "product": { "type": "string", "enum": ["fortigate", "fortimanager", "fortianalyzer", "fortiswitch"] },
+          "version": { "type": "string", "description": "Firmware train or exact build, e.g. '7.6.9' or '8.0.3'" },
+          "endpoint": { "type": "string", "description": "e.g. 'firewall/policy', 'system/sdwan', '/pm/config/adom/{adom}/obj/firewall/address'" }
+        }
+      }
+    },
+    {
+      "name": "fortinet_backup_snapshot",
+      "category": "safety",
+      "read_only": false,
+      "description": "Create a named configuration backup or FortiManager revision checkpoint before applying changes so rollback is guaranteed.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "reason"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "scope": { "type": "string", "enum": ["global", "vdom", "adom"], "default": "global" },
+          "vdom_or_adom": { "type": "string", "default": "root" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "fortigate_cmdb_get",
+      "category": "fortigate",
+      "read_only": true,
+      "description": "Read FortiOS CMDB objects via GET /api/v2/cmdb/{path}/{name}. Also covers FortiLink switch-controller, wireless-controller (FortiAP), and extension-controller (FortiExtender).",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "path", "name"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "vdom": { "type": "string", "default": "root" },
+          "path": { "type": "string", "description": "e.g. 'firewall', 'system', 'router', 'vpn.ipsec', 'switch-controller', 'wireless-controller', 'extension-controller'" },
+          "name": { "type": "string", "description": "e.g. 'policy', 'sdwan', 'managed-switch', 'wtp-profile', 'extender'" },
+          "mkey": { "type": "string", "description": "Optional specific object key/ID" },
+          "filter": { "type": "string", "description": "Optional FortiOS REST filter expression" }
+        }
+      }
+    },
+    {
+      "name": "fortigate_cmdb_mutate",
+      "category": "fortigate",
+      "read_only": false,
+      "description": "Create, update, delete, or reorder a FortiOS CMDB object. Defaults to dry_run=true to show exact diff and blast-radius analysis before applying.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "action", "path", "name", "impact_summary"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "vdom": { "type": "string", "default": "root" },
+          "action": { "type": "string", "enum": ["create", "update", "delete", "move"] },
+          "path": { "type": "string" },
+          "name": { "type": "string" },
+          "mkey": { "type": "string" },
+          "payload": { "type": "object" },
+          "move_position": { "type": "string", "enum": ["before", "after"] },
+          "move_target_mkey": { "type": "string" },
+          "dry_run": { "type": "boolean", "default": true },
+          "impact_summary": { "type": "string" },
+          "confirm_token": { "type": "string", "description": "Required when dry_run=false on high-risk actions" }
+        }
+      }
+    },
+    {
+      "name": "fortigate_monitor_get",
+      "category": "fortigate",
+      "read_only": true,
+      "description": "Query live FortiOS Monitor API (/api/v2/monitor/{path}/{name}) for operational state: IPsec tunnels, SD-WAN SLA health-checks, routing tables, active sessions, managed FortiSwitch/FortiAP/FortiExtender status, CPU/memory.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "path", "name"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "vdom": { "type": "string", "default": "root" },
+          "path": { "type": "string", "description": "e.g. 'system', 'router', 'virtual-wan', 'vpn', 'switch-controller', 'wifi', 'extender-controller', 'firewall'" },
+          "name": { "type": "string", "description": "e.g. 'status', 'ipv4', 'health-check', 'ipsec', 'managed-switch/status', 'managed_ap', 'extender', 'session'" },
+          "params": { "type": "object" }
+        }
+      }
+    },
+    {
+      "name": "fortigate_cli_readonly",
+      "category": "fortigate",
+      "read_only": true,
+      "description": "Execute strictly allowlisted read-only CLI diagnostic commands (get, show, diagnose) on FortiGate (or via managed controller commands for Switch/AP/Extender). Blocks config/execute mutations.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "commands"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "vdom": { "type": "string", "default": "root" },
+          "commands": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Read-only commands starting with 'get ', 'show ', or allowlisted 'diagnose '"
+          },
+          "max_lines": { "type": "integer", "default": 200 }
+        }
+      }
+    },
+    {
+      "name": "fmg_jsonrpc_get",
+      "category": "fortimanager",
+      "read_only": true,
+      "description": "Execute a read-only FortiManager JSON-RPC 'get' request across ADOM objects, policy packages, device DB (/dvmdb), SD-WAN/CLI templates, or system status.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "url"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "url": { "type": "string", "description": "e.g. '/pm/config/adom/root/pkg/default/firewall/policy'" },
+          "filter": { "type": "array" },
+          "fields": { "type": "array", "items": { "type": "string" } },
+          "loadsub": { "type": "integer", "enum": [0, 1], "default": 1 }
+        }
+      }
+    },
+    {
+      "name": "fmg_jsonrpc_mutate",
+      "category": "fortimanager",
+      "read_only": false,
+      "description": "Modify FortiManager ADOM/global/device objects via JSON-RPC (add, set, update, delete) with automatic workspace ADOM lock/commit/unlock handling and dry_run validation.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "method", "url", "adom", "impact_summary"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "method": { "type": "string", "enum": ["add", "set", "update", "delete"] },
+          "url": { "type": "string" },
+          "adom": { "type": "string", "default": "root" },
+          "data": { "type": "object" },
+          "auto_workspace_lock": { "type": "boolean", "default": true },
+          "dry_run": { "type": "boolean", "default": true },
+          "impact_summary": { "type": "string" },
+          "confirm_token": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "fmg_install_preview_and_push",
+      "category": "fortimanager",
+      "read_only": false,
+      "description": "Generate a mandatory FortiManager Install Preview CLI diff before pushing a policy package or device-level settings to managed FortiGates, and poll installation task status.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "adom", "scope"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "adom": { "type": "string" },
+          "pkg": { "type": "string", "description": "Policy package name (omit for device-settings-only install)" },
+          "scope": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "vdom"],
+              "properties": {
+                "name": { "type": "string" },
+                "vdom": { "type": "string" }
+              }
+            }
+          },
+          "preview_only": { "type": "boolean", "default": true },
+          "confirm_token": { "type": "string", "description": "Required when preview_only=false" }
+        }
+      }
+    },
+    {
+      "name": "faz_log_search",
+      "category": "fortianalyzer",
+      "read_only": true,
+      "description": "Query FortiAnalyzer logs (traffic, utm, event, vpn, switch, wifi) via JSON-RPC logsearch with automatic async task polling and pagination.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "adom", "logtype", "time_range"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "adom": { "type": "string", "default": "root" },
+          "logtype": { "type": "string", "enum": ["traffic", "event", "attack", "virus", "webfilter", "app-ctrl", "dlp", "dns", "ssh", "ssl"] },
+          "time_range": {
+            "type": "object",
+            "required": ["start", "end"],
+            "properties": {
+              "start": { "type": "string", "description": "YYYY-MM-DD HH:MM:SS" },
+              "end": { "type": "string", "description": "YYYY-MM-DD HH:MM:SS" }
+            }
+          },
+          "filter": { "type": "string", "description": "FortiAnalyzer filter syntax, e.g. 'srcip==10.10.1.5 and action==deny'" },
+          "device_filter": { "type": "string" },
+          "limit": { "type": "integer", "default": 100 }
+        }
+      }
+    },
+    {
+      "name": "faz_alerts_and_events",
+      "category": "fortianalyzer",
+      "read_only": true,
+      "description": "Fetch FortiAnalyzer alerts, incidents, event handlers, and SOC health metrics for auditing and incident investigation.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "adom", "query_type"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "adom": { "type": "string", "default": "root" },
+          "query_type": { "type": "string", "enum": ["alerts", "incidents", "event_handlers", "log_rate_status"] },
+          "severity_min": { "type": "string", "enum": ["low", "medium", "high", "critical"], "default": "medium" },
+          "hours_back": { "type": "integer", "default": 24 }
+        }
+      }
+    },
+    {
+      "name": "fortiswitch_api",
+      "category": "fortiswitch",
+      "read_only": false,
+      "description": "Interact with standalone FortiSwitchOS 7.6/8.0 REST API (cmdb_get, monitor_get, or dry_run-gated cmdb_mutate) for VLANs, trunks, MCLAG, STP, 802.1X, and port status.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_id", "operation", "path", "name"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "operation": { "type": "string", "enum": ["cmdb_get", "monitor_get", "cmdb_mutate"] },
+          "path": { "type": "string", "description": "e.g. 'switch', 'system', 'router', 'hardware'" },
+          "name": { "type": "string" },
+          "mkey": { "type": "string" },
+          "payload": { "type": "object" },
+          "dry_run": { "type": "boolean", "default": true },
+          "impact_summary": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "fortinet_security_audit",
+      "category": "audit",
+      "read_only": true,
+      "description": "Run a structured security and compliance audit across one or more Fortinet devices (CIS Benchmark, Fortinet 7.6/8.0 Best Practices, PSIRT/CVE version check, unused/shadowed policies, weak crypto, open WAN admin, missing UTM/logging) and output prioritized findings with CLI/API remediation plans.",
+      "input_schema": {
+        "type": "object",
+        "required": ["device_ids", "frameworks"],
+        "properties": {
+          "device_ids": { "type": "array", "items": { "type": "string" } },
+          "frameworks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["cis_fortigate", "fortinet_best_practices_76_80", "psirt_cve_check", "policy_hygiene", "fabric_switch_ap_hardening"]
+            }
+          },
+          "include_remediation_cli": { "type": "boolean", "default": true }
+        }
+      }
+    }
+  ]
+}

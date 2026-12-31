@@ -1,0 +1,63 @@
+{
+  "name": "fabric-studio",
+  "version": "0.1.0-dev",
+  "description": "Open-source local-first agentic workspace for Fortinet Security Fabric 7.6 & 8.0 (ACP + MCP + Desktop)",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "desktop": "electron .",
+    "desktop:smoke": "node -e \"import('node:child_process').then(({spawnSync})=>{const r=spawnSync(process.platform==='win32'?'npx.cmd':'npx',['electron','.'],{env:{...process.env,FORTIAGENT_SMOKE_TEST:'1'},stdio:'inherit',shell:process.platform==='win32'});process.exit(r.status??1);})\"",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux",
+    "test:security": "node scripts/test_backend_security.mjs",
+    "test:audit": "node scripts/audit_design_system.mjs"
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.2.0",
+    "effect": "4.2.2"
+  },
+  "devDependencies": {
+    "electron": "^45.8.0",
+    "electron-builder": "^26.18.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "electron-winstaller"
+    ]
+  },
+  "build": {
+    "appId": "io.github.jmpijll.fabric-studio",
+    "productName": "Fabric Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "server.mjs",
+      "acp_bridge.mjs",
+      "lib/**/*",
+      "desktop/**/*",
+      "public/**/*",
+      "assets/**/*",
+      "vendor/effect-acp/**/*",
+      "!dist/**"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": ["dmg"]
+    },
+    "linux": {
+      "category": "Network",
+      "target": ["AppImage", "deb"]
+    }
+  }
+}

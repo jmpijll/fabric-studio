@@ -1,0 +1,219 @@
+/* FortiAgent Studio design tokens. This is the only file that may hold raw values.
+   scripts/audit_design_system.mjs enforces that, and checks the scales below. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* Spacing: 4px grid. --sp-N is always N * 4px. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 28px;
+  --sp-8: 32px;
+
+  /* Type: six sizes. Every line height sits on the 4px grid. */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* System fonts only. No webfont is bundled for code, so none is named here. */
+  --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --lh-tight: 16px;
+  --lh-ui: 20px;
+  --lh-prose: 24px;
+  --lh-title: 28px;
+  --fw-mono: 350; /* Cascadia runs heavy at 12px */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --track-title: -0.012em;
+
+  /* Control heights */
+  --h-badge: 20px;
+  --h-sm: 24px;
+  --h-md: 28px;
+  --h-lg: 32px;
+  --h-bar: 44px;
+  --touch: 44px; /* smallest target for a finger */
+
+  /* Glyphs and strokes */
+  --icon: 16px;
+  --icon-sm: 12px;
+  --icon-stroke: 1.6;
+  --dot: 6px;
+  --line-w: 1px;
+  --ring-w: 2px;
+  --switch-w: 28px;
+  --switch-h: 16px;
+  --meter-h: 4px;
+  --scroll-w: 8px;
+
+  /* Layout */
+  --w-rail: 240px;
+  --w-side: 400px;
+  --w-chat: 736px;
+  --w-bubble: 560px;
+  --w-menu: 240px;
+  --w-menu-wide: 304px;
+  --w-palette: 600px;
+  --w-settings: 560px;
+  --w-label: 88px;
+  --w-artifact-card: 360px;
+  --w-form-col: 136px;
+  --h-list: 320px;
+  --h-palette: 448px;
+  --h-code: 360px;
+  --h-field: 136px;
+  --h-editor: 440px;
+  --h-prompt: 240px;
+
+  /* Radii */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-full: 999px;
+
+  /* Layers. Menus and dialogs use the browser top layer. */
+  --z-raised: 1;
+  --z-resizer: 5;
+  --z-scrim: 20;
+  --z-drawer: 30;
+  --z-toast: 40;
+
+  /* Motion */
+  --dur-1: 100ms;
+  --dur-2: 180ms;
+  --dur-pulse: 1.8s;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Dark is the default. "System" is resolved to dark or light in lib/theme.js, and before first
+   paint in index.html, so data-theme is always one of these two. */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0a0b0d;
+  --bg-pane: #0e0f12;
+  --bg-raised: #131519;
+  --bg-overlay: #17191e;
+  --bg-code: #0f1114;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(255, 255, 255, 0.09);
+  --bg-bubble: #1a1c21;
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  --fg: #ecedef;
+  --fg-2: #a9acb4;
+  --fg-3: #8d919a;
+  --fg-off: #5b5f68;
+
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --ring: #8b919d;
+
+  /* Solid button: inverted neutral, so red stays rare. */
+  --solid: #ecedef;
+  --solid-hover: #ffffff;
+  --on-solid: #0e0f12;
+
+  --brand: #e5484d;
+  --brand-hover: #ec5d5e;
+  --on-brand: #ffffff;
+
+  --bad: #ff8b8d;
+  --bad-soft: rgba(229, 72, 77, 0.13);
+  --bad-line: rgba(229, 72, 77, 0.4);
+  --ok: #5bc794;
+  --ok-soft: rgba(76, 195, 138, 0.11);
+  --warn: #e8b04f;
+  --warn-dot: #f7b53c;
+  --warn-soft: rgba(232, 176, 79, 0.11);
+  --warn-line: rgba(232, 176, 79, 0.34);
+
+  --syn-key: #b7bfce;
+  --syn-str: #a5c4ab;
+  --syn-num: #d9bd90;
+
+  /* The chevron from the icon set, in --fg-3. A background image cannot read currentColor. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238d919a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --scroll: rgba(255, 255, 255, 0.16);
+  --scroll-hover: rgba(255, 255, 255, 0.28);
+
+  --shadow-composer: 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  --shadow-pop: 0 16px 48px -12px rgba(0, 0, 0, 0.75);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --bg-pane: #f8f8f9;
+  --bg-raised: #ffffff;
+  --bg-overlay: #ffffff;
+  --bg-code: #f8f8f9;
+  --bg-hover: rgba(20, 22, 28, 0.045);
+  --bg-active: rgba(20, 22, 28, 0.08);
+  --bg-bubble: #f1f1f3;
+  --scrim: rgba(20, 22, 28, 0.32);
+
+  --fg: #17181c;
+  --fg-2: #4e525b;
+  --fg-3: #62666f;
+  --fg-off: #a3a6ae;
+
+  --line: rgba(20, 22, 28, 0.1);
+  --line-strong: rgba(20, 22, 28, 0.18);
+  --ring: #6d727d;
+
+  --solid: #17181c;
+  --solid-hover: #2c2e35;
+  --on-solid: #ffffff;
+
+  --brand: #da291c;
+  --brand-hover: #bf2015;
+  --on-brand: #ffffff;
+
+  --bad: #b3201a;
+  --bad-soft: rgba(218, 41, 28, 0.07);
+  --bad-line: rgba(218, 41, 28, 0.32);
+  --ok: #17734a;
+  --ok-soft: rgba(23, 115, 74, 0.08);
+  --warn: #875400;
+  --warn-dot: #c27a00;
+  --warn-soft: rgba(190, 120, 0, 0.09);
+  --warn-line: rgba(190, 120, 0, 0.34);
+
+  --syn-key: #3f4a63;
+  --syn-str: #2f6640;
+  --syn-num: #7d5200;
+
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2362666f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --scroll: rgba(20, 22, 28, 0.18);
+  --scroll-hover: rgba(20, 22, 28, 0.32);
+
+  --shadow-composer: 0 4px 16px -8px rgba(20, 22, 28, 0.14);
+  --shadow-pop: 0 16px 40px -12px rgba(20, 22, 28, 0.24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-pulse: 0s;
+  }
+}

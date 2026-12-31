@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Core reusable Fortinet 7.6 & 8.0 Agent Skills that map directly onto fortinet_mcp_contract.json tools and serve as templates for synthetic multi-turn agent trajectories.",
+  "skills": [
+    {
+      "id": "cis-hardening-audit",
+      "name": "CIS & Fortinet 7.6/8.0 Hardening Audit",
+      "products": ["fortigate", "fortimanager", "fortianalyzer", "fortiswitch", "fortiap"],
+      "goal": "Audit device configuration against CIS Benchmark & Fortinet 7.6/8.0 Best Practices, verify PSIRT exposure, and produce prioritized findings with safe dry-run remediation scripts.",
+      "workflow_tools": ["fortinet_inventory_list", "fortigate_cmdb_get", "fortinet_security_audit"]
+    },
+    {
+      "id": "fmg-safe-policy-deploy",
+      "name": "FortiManager Safe Policy Package Deploy",
+      "products": ["fortimanager", "fortigate"],
+      "goal": "Safely create/modify objects and firewall policies in FortiManager using ADOM workspace lock, mandatory Install Preview CLI diff verification, human confirmation, push, and post-install verification.",
+      "workflow_tools": ["fortinet_schema_lookup", "fmg_jsonrpc_get", "fmg_jsonrpc_mutate", "fmg_install_preview_and_push", "fortigate_monitor_get"]
+    },
+    {
+      "id": "sdwan-advpn-troubleshoot",
+      "name": "SD-WAN & ADVPN Health & Routing Diagnostics",
+      "products": ["fortigate", "fortimanager", "fortiextender"],
+      "goal": "Diagnose SD-WAN SLA degradation, BGP/ADVPN shortcut flapping, or FortiExtender WAN failover issues by correlating Monitor API SLA stats, routing tables, IPsec phase1/2 state, and read-only CLI debugs.",
+      "workflow_tools": ["fortigate_monitor_get", "fortigate_cmdb_get", "fortigate_cli_readonly", "faz_log_search"]
+    },
+    {
+      "id": "fortilink-switch-ap-audit",
+      "name": "FortiLink Switch & FortiAP Wireless Audit",
+      "products": ["fortigate", "fortiswitch", "fortiap"],
+      "goal": "Inspect managed FortiSwitch (MCLAG, STP, DHCP snooping, 802.1X, PoE) and managed FortiAP (CAPWAP tunnel status, RF channels, WPA3/SSID security) for misconfigurations and firmware compatibility.",
+      "workflow_tools": ["fortigate_monitor_get", "fortigate_cmdb_get", "fortiswitch_api", "fortigate_cli_readonly"]
+    },
+    {
+      "id": "firmware-upgrade-precheck",
+      "name": "7.6 / 8.0 Firmware Upgrade Pre-Check & Risk Analysis",
+      "products": ["fortigate", "fortimanager", "fortianalyzer", "fortiswitch", "fortiap", "fortiextender"],
+      "goal": "Verify upgrade path, Security Fabric version compatibility matrix (FMG/FAZ >= FGT), breaking changes from 7.6.x/8.0.x Release Notes, active HA sync state, and take pre-upgrade backup snapshots.",
+      "workflow_tools": ["fortinet_inventory_list", "fortigate_monitor_get", "fortinet_backup_snapshot", "fortinet_security_audit"]
+    },
+    {
+      "id": "faz-incident-investigate",
+      "name": "FortiAnalyzer Alert & Log Threat Investigation",
+      "products": ["fortianalyzer", "fortigate"],
+      "goal": "Correlate FortiAnalyzer alerts/incidents with raw traffic/UTM/event logs (using exact 7.6/8.0 Log Message IDs), identify root cause, and propose targeted containment policies (dry-run first).",
+      "workflow_tools": ["faz_alerts_and_events", "faz_log_search", "fortigate_cmdb_get", "fortigate_cmdb_mutate"]
+    },
+    {
+      "id": "firewall-rule-hygiene",
+      "name": "Firewall Policy Cleanup & Shadowed Rule Analysis",
+      "products": ["fortigate", "fortimanager"],
+      "goal": "Identify zero-hit, shadowed, overly-permissive (any/any without UTM or logging), and redundant policies by combining CMDB policy tables with Monitor hit-counts and FAZ traffic logs.",
+      "workflow_tools": ["fortigate_cmdb_get", "fortigate_monitor_get", "faz_log_search", "fortinet_security_audit"]
+    },
+    {
+      "id": "iac-export-and-review",
+      "name": "Terraform & Ansible Fortinet IaC Generator/Reviewer",
+      "products": ["fortigate", "fortimanager", "fortianalyzer", "fortiswitch"],
+      "goal": "Translate live 7.6/8.0 Fortinet configurations or project designs into version-accurate Terraform (fortinetdev) or Ansible (fortinet.fortios / fortimanager) modules and audit existing IaC for drift/security flaws.",
+      "workflow_tools": ["fortinet_schema_lookup", "fortigate_cmdb_get", "fmg_jsonrpc_get"]
+    }
+  ]
+}

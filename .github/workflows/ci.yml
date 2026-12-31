@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies (skip Electron binary download in headless CI)
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Syntax check all JS/MJS modules
+        run: |
+          node --check server.mjs
+          node --check acp_bridge.mjs
+          node --check lib/anonymizer.mjs
+          node --check lib/fortinet_mcp.mjs
+          node --check lib/fortinet_mcp_stdio.mjs
+          node --check desktop/main.mjs
+          node --check desktop/preload.cjs
+          node --check public/app.js
+          for f in public/lib/*.js; do node --check "$f"; done
+
+      - name: Static design-system audit
+        run: node scripts/audit_design_system.mjs --static
+
+      - name: Backend security & approval-gate regression tests
+        run: |
+          node server.mjs &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4760/api/state >/dev/null 2>&1; then break; fi
+            sleep 0.2
+          done
+          node scripts/test_backend_security.mjs
+          kill $SERVER_PID

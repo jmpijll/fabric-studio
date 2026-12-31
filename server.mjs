@@ -270,7 +270,9 @@ export function createStudioServer({
           "nas-eval-lab": {
             description: "Local Fortinet 7.6 & 8.0 lab",
             devices: {
-              "fgt-eval-76": { product: "fortigate", version: "7.6.9", host: "https://192.168.1.99", token_env: "FGT_EVAL_76_TOKEN", vdom: "root", verify_ssl: true, role: "lab-firewall" },
+              "fgt-eval-76": { product: "fortigate", version: "7.6.9", host: "https://192.0.2.10", token_env: "FGT_EVAL_76_TOKEN", vdom: "root", verify_ssl: true, role: "lab-firewall" },
+              "fmg-eval-76": { product: "fortimanager", version: "7.6.9", host: "https://192.0.2.20", token_env: "FMG_EVAL_76_TOKEN", adom: "root", verify_ssl: true, role: "lab-manager" },
+              "faz-eval-76": { product: "fortianalyzer", version: "7.6.9", host: "https://192.0.2.30", token_env: "FAZ_EVAL_76_TOKEN", adom: "root", verify_ssl: true, role: "lab-analyzer" },
             },
           },
         },

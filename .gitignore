@@ -1,0 +1,20 @@
+# Dependencies & build output
+node_modules/
+dist/
+out/
+
+# Local runtime state, threads, device inventories, secrets & generated workspace files
+data/
+skills/
+AGENTS.md
+*.enc.json
+.env
+.env.*
+*.tmp
+*.log
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
